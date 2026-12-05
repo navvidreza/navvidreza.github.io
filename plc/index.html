@@ -74,6 +74,7 @@
   }
   .cpu-stop { background: #c97a00; }
   .cpu-run  { background: #009900; }
+  .title-short { display: none; }
 
   /* Toolbar */
   .s7-toolbar {
@@ -747,17 +748,99 @@
   .ex-item { border: 1px solid #aca899; padding: 8px; margin-bottom: 8px; background: #f3f2ec; }
   .ex-item h4 { margin: 0 0 4px; font-size: 13px; }
   .ex-result { font-family: Consolas, monospace; font-size: 11px; white-space: pre-wrap; margin-top: 6px; }
-  @media (max-width: 680px) {
-    .s7-titlebar { font-size: 10px; }
-    .s7-titlebar > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .s7-toolbar { max-height: 118px; overflow-y: auto; }
-    .s7-btn { min-height: 30px; }
-    .s7-catalog { width: 138px; font-size: 10px; }
-    .tree-leaf { padding: 5px 4px; font-size: 10px; }
-    .s7-inspector { max-height: 96px; overflow-y: auto; }
-    .s7-canvas { padding: 6px; }
-    .lad-el { min-width: 64px; }
-    .s7-rack { overflow-x: auto; }
+  .mobile-only { display: none !important; }
+  @media (max-width: 720px) {
+    html, body { height: 100dvh; }
+    .mobile-only { display: inline-flex !important; }
+    .s7-titlebar { padding: 6px 8px; }
+    .title-full { display: none; }
+    .title-short { display: inline !important; font-size: 13px; }
+    .s7-toolbar {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 6px;
+      gap: 6px;
+    }
+    .s7-toolbar::-webkit-scrollbar { display: none; }
+    .s7-toolbar .tb-sep { display: none; }
+    .s7-btn { flex: 0 0 auto; min-height: 38px; padding: 7px 10px; font-size: 12px; }
+    .s7-toolbar label { flex: 0 0 auto; }
+    .s7-rule-bar { padding: 5px 8px; font-size: 11px; }
+    .s7-rule-bar > span:last-child { display: none; }
+    #rule-msg {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .s7-workspace { flex-direction: column; }
+    .s7-editor-col { width: 100%; min-height: 0; }
+    .s7-inspector { max-height: 104px; overflow-y: auto; padding: 6px; gap: 5px; }
+    .insp-inp { font-size: 16px; height: 36px; width: 96px; }
+    .insp-inp.wide { width: 120px; }
+    .s7-canvas { padding: 6px 6px 10px; }
+    .net-block { margin-bottom: 10px; }
+    .net-header { padding: 5px 6px; }
+    .net-title { width: 170px; max-width: 52vw; height: 30px; font-size: 12px; }
+    .net-body { padding: 10px 6px; }
+    .rungs-wrapper { min-width: 300px; }
+    .rung-row { min-height: 76px; }
+    .lad-el { min-width: 58px; }
+    .el-addr { font-size: 12px; }
+    .insert-gap { width: 34px; min-width: 34px; height: 34px; }
+    .lad-fbox { min-width: 112px; }
+    .sr-box { width: 112px; }
+    .s7-catalog {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      top: auto;
+      width: auto;
+      height: min(70dvh, 580px);
+      z-index: 160;
+      border-right: none;
+      border-top: 3px solid var(--s7-sel-b);
+      box-shadow: 0 -8px 24px rgba(0,0,0,0.28);
+      padding: 8px 8px calc(10px + env(safe-area-inset-bottom));
+      font-size: 13px;
+      transform: translateY(105%);
+      transition: transform 0.22s ease;
+    }
+    body.catalog-open .s7-catalog { transform: translateY(0); }
+    .cat-root {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      padding: 8px;
+    }
+    .tree-folder-hdr { min-height: 40px; padding: 10px 6px; font-size: 14px; }
+    .tree-children { padding-left: 10px; }
+    .tree-leaf { min-height: 40px; padding: 10px 8px; font-size: 13px; border-bottom: 1px solid #eeeeee; }
+    .s7-rack {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      max-height: none;
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      -webkit-overflow-scrolling: touch;
+    }
+    .rack-slot { flex: 0 0 318px; }
+    .rack-slot:last-child { flex-basis: 230px; }
+    .slot-hdr { font-size: 11px; }
+    .pin-cell { width: 37px; }
+    .pin-btn { width: 36px; height: 30px; font-size: 10px; }
+    .s7-led { width: 11px; height: 11px; }
+    #stl-panel { max-height: 36dvh !important; }
+    #exercise-panel { max-height: 42dvh; }
+    #quick-edit-sheet, #share-sheet {
+      max-height: 84dvh;
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    }
   }
 </style>
 </head>
@@ -765,7 +848,7 @@
 
   <!-- Title Bar -->
   <div class="s7-titlebar">
-    <span>SIMATIC Manager — [OB1 : "Main Program Sweep (Cycle)" -- LAD]</span>
+    <span><span class="title-full">SIMATIC Manager — [OB1 : "Main Program Sweep (Cycle)" -- LAD]</span><span class="title-short">PLC LAD Simulator</span></span>
     <div style="display:flex; align-items:center; gap:6px;">
       <span id="br-indicator" style="font-family:Consolas,monospace; font-size:10px; color:#b8daff;">BR=0</span>
       <span id="cpu-state-pill" class="cpu-pill cpu-stop">STOP</span>
@@ -775,6 +858,7 @@
   <!-- Toolbar -->
   <div class="s7-toolbar">
     <button class="s7-btn" id="btn-run" data-act="toggleRun()">▶ RUN / 👓 Monitor</button>
+    <button class="s7-btn mobile-only" data-act="toggleCatalog()">☰ Instructions</button>
     <button class="s7-btn" data-act="stepScan()">⏭ 1 Scan</button>
     <div class="tb-sep"></div>
     <button class="s7-btn" data-act="addNetwork()">+ New Network</button>
@@ -815,7 +899,7 @@
   <div class="s7-workspace">
     <!-- Left SIMATIC Instruction Tree -->
     <aside class="s7-catalog">
-      <div class="cat-root">Program Elements</div>
+      <div class="cat-root"><span>Program Elements</span><button class="s7-btn mobile-only" data-act="toggleCatalog()">✖ Close</button></div>
 
       <!-- Bit Logic -->
       <div class="tree-folder">
@@ -1132,9 +1216,21 @@ let sel = { n: 0, zone: 'in', b: 0, e: 0 };
 // STEP7 insertion point: {n, zone:'in'|'out', b, e} - set by clicking a + gap
 // on a rung (it turns green), then insertInst() drops the instruction there.
 let placeAt = null;
+function isMobileLayout() {
+  return window.matchMedia && window.matchMedia('(max-width: 720px)').matches;
+}
+function toggleCatalog() {
+  document.body.classList.toggle('catalog-open');
+}
+function openCatalogIfMobile() {
+  if (isMobileLayout()) document.body.classList.add('catalog-open');
+}
+function closeCatalog() {
+  document.body.classList.remove('catalog-open');
+}
 function setPlaceAt(n, zone, b, e) {
   if (placeAt && placeAt.n === n && placeAt.zone === zone && placeAt.b === b && placeAt.e === e) { placeAt = null; renderAll(); return; }
-  placeAt = { n, zone, b, e }; sel = { n, zone, b, e: Math.max(0, e - 1) }; renderAll();
+  placeAt = { n, zone, b, e }; sel = { n, zone, b, e: Math.max(0, e - 1) }; renderAll(); openCatalogIfMobile();
 }
 let lastInsert = { t: 0, type: '' };
 
@@ -3106,7 +3202,7 @@ function buildSRLayout(net, nIdx, body, srOut) {
     const row = document.createElement('div');
     row.className = 'rung-row';
     row.style.height = '56px'; row.style.minHeight = '56px';
-    row.onclick = (e) => { e.stopPropagation(); sel.n = nIdx; sel.zone = 'in'; sel.b = bIdx; placeAt = { n: nIdx, zone: 'in', b: bIdx, e: branch.length }; renderAll(); };
+    row.onclick = (e) => { e.stopPropagation(); sel.n = nIdx; sel.zone = 'in'; sel.b = bIdx; placeAt = { n: nIdx, zone: 'in', b: bIdx, e: branch.length }; renderAll(); openCatalogIfMobile(); };
     const tgt = document.createElement('button');
     tgt.className = 'branch-target-btn';
     tgt.textContent = '\u2192' + targets[bIdx];
@@ -3378,7 +3474,7 @@ function renderNetworks() {
         sel.b = bIdx;
         // Clicking the rung itself (not an element) marks its end green.
         placeAt = { n: nIdx, zone: 'in', b: bIdx, e: branch.length };
-        renderAll();
+        renderAll(); openCatalogIfMobile();
       };
 
       // SR/RS pin routing: which pin this branch feeds (only for flip-flops)
@@ -4273,6 +4369,7 @@ function loadFromHash(){
 // working. Never add inline on* attributes back to the HTML.
 const ACT_HANDLERS = {
   'toggleRun()': function(){ toggleRun(); },
+  'toggleCatalog()': function(){ toggleCatalog(); },
   'stepScan()': function(){ stepScan(); },
   'addNetwork()': function(){ addNetwork(); },
   'addParallelBranch()': function(){ addParallelBranch(); },
@@ -4317,9 +4414,9 @@ document.querySelectorAll('[data-act]').forEach(function(elm){
   if (fn) elm.addEventListener(elm.getAttribute('data-evt') || 'click', fn);
 });
 document.querySelectorAll('.tree-leaf[data-inst]').forEach(function(leaf){
-  leaf.addEventListener('click', function(){ insertInst(leaf.getAttribute('data-inst')); });
+  leaf.addEventListener('click', function(){ insertInst(leaf.getAttribute('data-inst')); if (isMobileLayout()) closeCatalog(); });
   leaf.addEventListener('keydown', function(ev){
-    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); insertInst(leaf.getAttribute('data-inst')); }
+    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); insertInst(leaf.getAttribute('data-inst')); if (isMobileLayout()) closeCatalog(); }
   });
 });
 document.querySelectorAll('.tree-folder-hdr').forEach(function(hdr){
@@ -4327,6 +4424,8 @@ document.querySelectorAll('.tree-folder-hdr').forEach(function(hdr){
     if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); toggleFolder(hdr); }
   });
 });
+
+window.addEventListener('resize', function(){ if (!isMobileLayout()) closeCatalog(); });
 
 initBlankProject();
 // Restore autosaved project on startup (refresh no longer loses work)
