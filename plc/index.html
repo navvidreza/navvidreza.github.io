@@ -797,14 +797,16 @@
       gap: 6px;
     }
     #insp-controls {
+      grid-column: 1 / -1;
+      width: 100%;
       display: grid !important;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 6px;
       align-items: end;
     }
-    #insp-controls > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    #insp-controls > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow: hidden; }
     #insp-controls .pin-sec { grid-column: 1 / -1; }
-    .insp-inp { font-size: 16px; height: 36px; width: 100%; }
+    .insp-inp { font-size: 16px; height: 36px; width: 100%; min-width: 0; }
     .insp-inp.wide { width: 100%; }
     .s7-canvas { padding: 6px 6px 10px; }
     .net-block { margin-bottom: 10px; }
