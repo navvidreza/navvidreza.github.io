@@ -749,6 +749,7 @@
   .ex-item h4 { margin: 0 0 4px; font-size: 13px; }
   .ex-result { font-family: Consolas, monospace; font-size: 11px; white-space: pre-wrap; margin-top: 6px; }
   .mobile-only { display: none !important; }
+  .mobile-nav { display: none; }
   @media (max-width: 720px) {
     html, body { height: 100dvh; }
     .mobile-only { display: inline-flex !important; }
@@ -767,6 +768,14 @@
     .s7-toolbar::-webkit-scrollbar { display: none; }
     .s7-toolbar .tb-sep { display: none; }
     .s7-btn { flex: 0 0 auto; min-height: 38px; padding: 7px 10px; font-size: 12px; }
+    .s7-toolbar .s7-btn:not(.primary-action), .s7-toolbar label { display: none; }
+    body.tools-open .s7-toolbar {
+      flex-wrap: wrap;
+      max-height: 44dvh;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+    body.tools-open .s7-toolbar .s7-btn, body.tools-open .s7-toolbar label { display: inline-flex; }
     .s7-toolbar label { flex: 0 0 auto; }
     .s7-rule-bar { padding: 5px 8px; font-size: 11px; }
     .s7-rule-bar > span:last-child { display: none; }
@@ -778,13 +787,30 @@
     }
     .s7-workspace { flex-direction: column; }
     .s7-editor-col { width: 100%; min-height: 0; }
-    .s7-inspector { max-height: 104px; overflow-y: auto; padding: 6px; gap: 5px; }
-    .insp-inp { font-size: 16px; height: 36px; width: 96px; }
-    .insp-inp.wide { width: 120px; }
+    .s7-inspector {
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr);
+      align-items: start;
+      max-height: 132px;
+      overflow-y: auto;
+      padding: 6px;
+      gap: 6px;
+    }
+    #insp-controls {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      align-items: end;
+    }
+    #insp-controls > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    #insp-controls .pin-sec { grid-column: 1 / -1; }
+    .insp-inp { font-size: 16px; height: 36px; width: 100%; }
+    .insp-inp.wide { width: 100%; }
     .s7-canvas { padding: 6px 6px 10px; }
     .net-block { margin-bottom: 10px; }
-    .net-header { padding: 5px 6px; }
-    .net-title { width: 170px; max-width: 52vw; height: 30px; font-size: 12px; }
+    .net-header { padding: 5px 6px; gap: 6px; }
+    .net-stats { display: none; }
+    .net-title { flex: 1 1 auto; width: auto; min-width: 0; max-width: none; height: 30px; font-size: 12px; }
     .net-body { padding: 10px 6px; }
     .rungs-wrapper { min-width: 300px; }
     .rung-row { min-height: 76px; }
@@ -835,6 +861,20 @@
     .pin-cell { width: 37px; }
     .pin-btn { width: 36px; height: 30px; font-size: 10px; }
     .s7-led { width: 11px; height: 11px; }
+    body.rack-closed .s7-rack { display: none; }
+    .mobile-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 6px;
+      background: var(--s7-panel);
+      border-top: 1px solid var(--s7-lo);
+      flex-shrink: 0;
+    }
+    .mobile-nav button { min-height: 42px; font-size: 13px; font-weight: bold; justify-content: center; }
+    body.catalog-open .nav-instructions,
+    body.tools-open .nav-tools,
+    body:not(.rack-closed) .nav-io { background: #009600; color: #fff; }
     #stl-panel { max-height: 36dvh !important; }
     #exercise-panel { max-height: 42dvh; }
     #quick-edit-sheet, #share-sheet {
@@ -857,16 +897,15 @@
 
   <!-- Toolbar -->
   <div class="s7-toolbar">
-    <button class="s7-btn" id="btn-run" data-act="toggleRun()">▶ RUN / 👓 Monitor</button>
-    <button class="s7-btn mobile-only" data-act="toggleCatalog()">☰ Instructions</button>
+    <button class="s7-btn primary-action" id="btn-run" data-act="toggleRun()">▶ RUN / 👓 Monitor</button>
     <button class="s7-btn" data-act="stepScan()">⏭ 1 Scan</button>
     <div class="tb-sep"></div>
-    <button class="s7-btn" data-act="addNetwork()">+ New Network</button>
+    <button class="s7-btn primary-action" data-act="addNetwork()">+ New Network</button>
     <button class="s7-btn" data-act="addParallelBranch()">⑂ OR Branch</button>
     <button class="s7-btn" data-act="addBranchFromPlace()">⑂ Branch from +</button>
     <button class="s7-btn" data-act="addParallelOutput()">⇉ Parallel Out</button>
-    <button class="s7-btn" data-act="undo()">↶ Undo</button>
-    <button class="s7-btn" data-act="redo()">↷ Redo</button>
+    <button class="s7-btn primary-action" data-act="undo()">↶ Undo</button>
+    <button class="s7-btn primary-action" data-act="redo()">↷ Redo</button>
     <button class="s7-btn" data-act="duplicateNetwork()">⧉ Dup Network</button>
     <button class="s7-btn" data-act="zoomLadder(-0.15)">− Zoom</button>
     <button class="s7-btn" data-act="zoomLadder(0.15)">+ Zoom</button>
@@ -1087,6 +1126,14 @@
     <div style="font-size:11px; color:#555; margin-top:8px;">If you opened this file directly from your phone storage (file://), the link alone will not work for the other person — send them the simulator file too, or open it from a hosted link first, then share. The code itself always works: paste it above.</div>
   </div>
 
+  <!-- Phone bottom navigation: instructions, I/O rack, quick edit, tools -->
+  <nav class="mobile-nav" aria-label="Phone controls">
+    <button class="s7-btn nav-instructions" data-act="toggleCatalog()">☰ Instructions</button>
+    <button class="s7-btn nav-io" data-act="toggleRack()">▦ I/O</button>
+    <button class="s7-btn" data-act="openQuickEdit()">✏️ Edit</button>
+    <button class="s7-btn nav-tools" data-act="toggleTools()">⋯ Menu</button>
+  </nav>
+
   <!-- Bottom I/O & Memory Rack -->
   <footer class="s7-rack">
     <div class="rack-slot">
@@ -1221,6 +1268,12 @@ function isMobileLayout() {
 }
 function toggleCatalog() {
   document.body.classList.toggle('catalog-open');
+}
+function toggleTools() {
+  document.body.classList.toggle('tools-open');
+}
+function toggleRack() {
+  document.body.classList.toggle('rack-closed');
 }
 function openCatalogIfMobile() {
   if (isMobileLayout()) document.body.classList.add('catalog-open');
@@ -3436,6 +3489,7 @@ function renderNetworks() {
     hdr.appendChild(inp);
 
     const bInfo = document.createElement('span');
+    bInfo.className = 'net-stats';
     bInfo.style.color = '#555';
     bInfo.textContent = `OR Branches: ${net.branches.length} | Outputs: ${net.outputs.length}`;
     hdr.appendChild(bInfo);
@@ -4370,6 +4424,8 @@ function loadFromHash(){
 const ACT_HANDLERS = {
   'toggleRun()': function(){ toggleRun(); },
   'toggleCatalog()': function(){ toggleCatalog(); },
+  'toggleTools()': function(){ toggleTools(); },
+  'toggleRack()': function(){ toggleRack(); },
   'stepScan()': function(){ stepScan(); },
   'addNetwork()': function(){ addNetwork(); },
   'addParallelBranch()': function(){ addParallelBranch(); },
@@ -4425,7 +4481,7 @@ document.querySelectorAll('.tree-folder-hdr').forEach(function(hdr){
   });
 });
 
-window.addEventListener('resize', function(){ if (!isMobileLayout()) closeCatalog(); });
+window.addEventListener('resize', function(){ if (!isMobileLayout()) { closeCatalog(); document.body.classList.remove('tools-open'); document.body.classList.remove('rack-closed'); } });
 
 initBlankProject();
 // Restore autosaved project on startup (refresh no longer loses work)
